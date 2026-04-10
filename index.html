@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вызов Мойдодыра — Служба чистоты и порядка</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-bg: #080c24;
+            --cyan: #00d4ff;
+            --light-blue: #4fc3f7;
+            --danger: #ff3a2e;
+            --white: #eef6ff;
+        }
+
+        body {
+            font-family: Georgia, 'Times New Roman', serif;
+            background: var(--dark-bg);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* ── Bubbles background ── */
+        .bubbles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0, 212, 255, 0.08);
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            animation: rise linear infinite;
+        }
+        @keyframes rise {
+            0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 1; }
+            100% { transform: translateY(-120px) scale(1); opacity: 0; }
+        }
+
+        /* ── Hero ── */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px 80px;
+            z-index: 1;
+            background: radial-gradient(ellipse at 50% 40%, #18296a 0%, #080c24 65%);
+        }
+
+        .hero-badge {
+            background: var(--danger);
+            color: #fff;
+            padding: 5px 22px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            animation: badge-pulse 2s infinite;
+        }
+        @keyframes badge-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 58, 46, 0.5); }
+            50%       { box-shadow: 0 0 0 10px rgba(255, 58, 46, 0); }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.8rem, 9vw, 5.5rem);
+            text-align: center;
+            line-height: 1.05;
+            margin-bottom: 14px;
+            text-shadow: 0 0 30px rgba(0,212,255,.5), 0 0 70px rgba(0,212,255,.25);
+        }
+        .hero h1 span {
+            display: block;
+            color: var(--cyan);
+            font-size: 0.55em;
+            letter-spacing: 2px;
+        }
+
+        .hero-sub {
+            font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+            text-align: center;
+            max-width: 560px;
+            opacity: .75;
+            line-height: 1.7;
+            font-style: italic;
+            margin-bottom: 44px;
+        }
+
+        /* ── Character SVG ── */
+        .character-wrap {
+            position: relative;
+            margin: 8px 0 36px;
+        }
+        .character-wrap svg {
+            width: min(340px, 82vw);
+            overflow: visible;
+            animation: float 4s ease-in-out infinite, evil-pulse 2s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-14px); }
+        }
+        @keyframes evil-pulse {
+            0%, 100% { filter: drop-shadow(0 0 18px rgba(255,15,0,.45)) drop-shadow(0 0 45px rgba(0,160,255,.1)); }
+            50%       { filter: drop-shadow(0 0 55px rgba(255,15,0,.95)) drop-shadow(0 0 100px rgba(255,20,0,.65)); }
+        }
+        .eye-glow { animation: eye-throb 1.5s ease-in-out infinite; }
+        @keyframes eye-throb {
+            0%, 100% { opacity: .4; }
+            50%       { opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20%       { transform: translateX(-7px) rotate(-2.5deg); }
+            40%       { transform: translateX(7px) rotate(2.5deg); }
+            60%       { transform: translateX(-5px) rotate(-1.5deg); }
+            80%       { transform: translateX(5px) rotate(1.5deg); }
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: .45;
+            cursor: pointer;
+            animation: bob 2s ease-in-out infinite;
+        }
+        @keyframes bob {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50%       { transform: translateX(-50%) translateY(9px); }
+        }
+        .scroll-hint svg { width: 28px; height: 28px; }
+
+        /* ── Reasons ── */
+        .reasons {
+            position: relative;
+            z-index: 1;
+            padding: 80px 20px;
+            background: linear-gradient(180deg, #080c24 0%, #0c1638 100%);
+        }
+        .section-title {
+            text-align: center;
+            font-size: clamp(1.4rem, 4vw, 2.2rem);
+            margin-bottom: 46px;
+            color: var(--cyan);
+        }
+        .reasons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 22px;
+            max-width: 880px;
+            margin: 0 auto;
+        }
+        .reason-card {
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(0,212,255,.18);
+            border-radius: 16px;
+            padding: 28px 20px;
+            text-align: center;
+            transition: transform .3s, border-color .3s;
+        }
+        .reason-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0,212,255,.55);
+        }
+        .reason-icon  { font-size: 2.8rem; margin-bottom: 12px; }
+        .reason-title { font-size: 1.05rem; margin-bottom: 8px; color: var(--light-blue); }
+        .reason-text  { font-size: 0.82rem; opacity: .65; line-height: 1.55; }
+
+        /* ── Quote ── */
+        .quote-section {
+            position: relative;
+            z-index: 1;
+            padding: 60px 20px;
+            text-align: center;
+            background: #080c24;
+        }
+        .quote-text {
+            max-width: 660px;
+            margin: 0 auto;
+            font-size: clamp(1rem, 2.8vw, 1.25rem);
+            font-style: italic;
+            line-height: 1.9;
+            opacity: .7;
+            color: var(--light-blue);
+        }
+        .quote-author { margin-top: 18px; opacity: .45; font-size: 0.85rem; }
+
+        /* ── Form section ── */
+        .form-section {
+            position: relative;
+            z-index: 1;
+            padding: 80px 20px;
+            background: linear-gradient(180deg, #0c1638 0%, #160a2e 100%);
+        }
+        .form-container {
+            max-width: 540px;
+            margin: 0 auto;
+            background: rgba(255,255,255,.035);
+            border: 1px solid rgba(0,212,255,.22);
+            border-radius: 24px;
+            padding: 48px 40px;
+            box-shadow: 0 0 60px rgba(0,212,255,.08);
+        }
+        .form-header { text-align: center; margin-bottom: 36px; }
+        .form-header h2 { font-size: clamp(1.4rem, 4vw, 1.9rem); margin-bottom: 8px; }
+        .form-header p { opacity: .55; font-size: .88rem; font-style: italic; }
+
+        .form-group { margin-bottom: 22px; }
+        .form-group label {
+            display: block;
+            font-size: .78rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            opacity: .6;
+            margin-bottom: 7px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(0,212,255,.22);
+            border-radius: 10px;
+            padding: 13px 17px;
+            color: var(--white);
+            font-size: .97rem;
+            font-family: inherit;
+            transition: border-color .3s, box-shadow .3s;
+            outline: none;
+            appearance: none;
+        }
+        .form-group select option { background: #1a2a5e; }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(0,212,255,.14);
+        }
+        .form-group input::placeholder,
+        .form-group textarea::placeholder { opacity: .38; }
+
+        .btn-call {
+            width: 100%;
+            padding: 17px;
+            background: linear-gradient(135deg, #ff3a2e, #bb1010);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: bold;
+            font-family: inherit;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform .2s, box-shadow .2s;
+            box-shadow: 0 4px 22px rgba(255,58,46,.4);
+            margin-top: 8px;
+        }
+        .btn-call:hover  { transform: translateY(-2px); box-shadow: 0 7px 32px rgba(255,58,46,.6); }
+        .btn-call:active { transform: translateY(0); }
+
+        /* ── Modal ── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal {
+            background: linear-gradient(135deg, #160a2e, #080c24);
+            border: 2px solid var(--danger);
+            border-radius: 24px;
+            padding: 48px 38px;
+            max-width: 460px;
+            text-align: center;
+            box-shadow: 0 0 70px rgba(255,58,46,.4);
+            transform: scale(.8);
+            transition: transform .3s;
+        }
+        .modal-overlay.active .modal { transform: scale(1); }
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 18px;
+            display: block;
+            animation: wiggle .55s ease-in-out infinite;
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-12deg); }
+            50%       { transform: rotate(12deg); }
+        }
+        .modal h2 { font-size: 1.75rem; color: var(--danger); margin-bottom: 14px; }
+        .modal p  { opacity: .82; line-height: 1.75; margin-bottom: 8px; }
+        .modal .name-hl { color: var(--cyan); font-weight: bold; font-size: 1.05em; }
+        .modal-close {
+            margin-top: 28px;
+            padding: 11px 38px;
+            background: transparent;
+            border: 2px solid var(--cyan);
+            border-radius: 8px;
+            color: var(--cyan);
+            font-family: inherit;
+            font-size: .97rem;
+            cursor: pointer;
+            transition: background .25s;
+        }
+        .modal-close:hover { background: rgba(0,212,255,.1); }
+
+        /* ── Footer ── */
+        footer {
+            position: relative;
+            z-index: 1;
+            padding: 28px 20px;
+            text-align: center;
+            background: #050818;
+            border-top: 1px solid rgba(0,212,255,.09);
+            opacity: .45;
+            font-size: .78rem;
+        }
+
+        @media (max-width: 560px) {
+            .form-container { padding: 32px 22px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bubbles" id="bubbles"></div>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero">
+
+    <div class="hero-badge">⚠ Служба чистоты и порядка</div>
+
+    <h1>МОЙДОДЫР<span>уже знает о тебе</span></h1>
+
+    <p class="hero-sub">
+        Умывальников Начальник и мочалок Командир<br>
+        следит за каждым ребёнком. Грязнулям не скрыться!
+    </p>
+
+    <!-- ══ MOIDODYR SVG ══ -->
+    <div class="character-wrap" id="character">
+        <svg viewBox="0 0 360 450" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <filter id="eyeBlur" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="8"/>
+                </filter>
+                <filter id="auraBlur" x="-40%" y="-30%" width="180%" height="160%">
+                    <feGaussianBlur stdDeviation="24"/>
+                </filter>
+                <filter id="boltGlow" x="-150%" y="-150%" width="400%" height="400%">
+                    <feGaussianBlur stdDeviation="5"/>
+                </filter>
+            </defs>
+
+            <!-- ── DARK EVIL AURA ── -->
+            <ellipse cx="180" cy="240" rx="148" ry="165" fill="#3a0000" filter="url(#auraBlur)" opacity=".75"/>
+
+            <!-- ── DRAMATIC SMOKE / RAGE STEAM ── -->
+            <g fill="none" stroke-linecap="round">
+                <path d="M 130 74 Q 118 52 130 36 Q 142 20 128 4"  stroke="#ff2010" stroke-width="6" opacity=".75"/>
+                <path d="M 180 68 Q 168 46 180 30 Q 192 14 178 -2" stroke="#ff2010" stroke-width="6" opacity=".75"/>
+                <path d="M 230 74 Q 218 52 230 36 Q 242 20 228 4"  stroke="#ff2010" stroke-width="6" opacity=".75"/>
+                <path d="M 105 82 Q 96 64 106 50 Q 116 36 106 22"  stroke="#ff5030" stroke-width="3" opacity=".5"/>
+                <path d="M 255 82 Q 264 64 254 50 Q 244 36 254 22"  stroke="#ff5030" stroke-width="3" opacity=".5"/>
+            </g>
+
+            <!-- water drops -->
+            <g opacity=".45">
+                <ellipse cx="36"  cy="168" rx="7" ry="11" fill="#00d4ff" transform="rotate(-18 36 168)"/>
+                <ellipse cx="320" cy="138" rx="5" ry="9"  fill="#00d4ff" transform="rotate(14 320 138)"/>
+                <circle  cx="52"  cy="305" r="4" fill="#4fc3f7"/>
+                <circle  cx="308" cy="272" r="5" fill="#4fc3f7"/>
+            </g>
+
+            <!-- ── LEFT ARM (wagging finger) ── -->
+            <path d="M 88 212 Q 46 188 20 160" stroke="#152a55" stroke-width="22" stroke-linecap="round" fill="none"/>
+            <path d="M 88 212 Q 46 188 20 160" stroke="#1e4080" stroke-width="18" stroke-linecap="round" fill="none"/>
+            <ellipse cx="17" cy="156" rx="16" ry="14" fill="#1e4080" stroke="#0e2050" stroke-width="3"/>
+            <path d="M 8 146 Q 13 130 18 135" stroke="#2a5aaa" stroke-width="7" stroke-linecap="round" fill="none"/>
+
+            <!-- ── RIGHT ARM (raised FIST) ── -->
+            <path d="M 272 207 Q 312 162 316 110" stroke="#152a55" stroke-width="22" stroke-linecap="round" fill="none"/>
+            <path d="M 272 207 Q 312 162 316 110" stroke="#1e4080" stroke-width="18" stroke-linecap="round" fill="none"/>
+            <!-- fist shadow -->
+            <rect x="296" y="88" width="48" height="40" rx="12" fill="#0a1428" opacity=".7"/>
+            <!-- fist body -->
+            <rect x="293" y="85" width="48" height="40" rx="12" fill="#1e4080" stroke="#0e2050" stroke-width="3"/>
+            <!-- knuckle bumps -->
+            <rect x="296" y="77" width="12" height="15" rx="6" fill="#2a5aaa" stroke="#0e2050" stroke-width="2.5"/>
+            <rect x="311" y="74" width="12" height="15" rx="6" fill="#2a5aaa" stroke="#0e2050" stroke-width="2.5"/>
+            <rect x="326" y="77" width="12" height="15" rx="6" fill="#2a5aaa" stroke="#0e2050" stroke-width="2.5"/>
+            <!-- knuckle grooves -->
+            <line x1="303" y1="89" x2="303" y2="120" stroke="#0e2050" stroke-width="2"/>
+            <line x1="318" y1="87" x2="318" y2="120" stroke="#0e2050" stroke-width="2"/>
+            <line x1="333" y1="89" x2="333" y2="120" stroke="#0e2050" stroke-width="2"/>
+
+            <!-- ── IMPACT LINES from fist ── -->
+            <g stroke="#ffdd00" stroke-width="3" opacity=".85" stroke-linecap="round">
+                <line x1="346" y1="70" x2="360" y2="52"/>
+                <line x1="352" y1="88" x2="370" y2="82"/>
+                <line x1="348" y1="106" x2="368" y2="107"/>
+                <line x1="340" y1="60" x2="352" y2="42"/>
+            </g>
+
+            <!-- ── LIGHTNING BOLT ── -->
+            <polyline points="368,84 357,60 368,60 354,34"
+                      stroke="#ffee00" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"
+                      filter="url(#boltGlow)" opacity=".6"/>
+            <polyline points="368,84 357,60 368,60 354,34"
+                      stroke="#ffffaa" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- ── BASIN BODY ── -->
+            <!-- drop shadow -->
+            <path d="M 68 144 Q 64 114 94 102 L 268 102 Q 298 114 294 144 L 282 290 Q 279 307 264 311 L 98 311 Q 83 307 80 290 Z"
+                  fill="#0a0a20" opacity=".55"/>
+            <!-- main body -->
+            <path d="M 65 141 Q 61 111 91 99 L 265 99 Q 295 111 291 141 L 279 287 Q 276 304 261 308 L 95 308 Q 80 304 77 287 Z"
+                  fill="#163a72" stroke="#0a2050" stroke-width="3.5"/>
+            <!-- interior shade -->
+            <path d="M 83 152 Q 80 128 100 121 L 256 121 Q 276 128 273 152 L 262 280 Q 260 292 248 294 L 108 294 Q 96 292 94 280 Z"
+                  fill="#0f2d60" stroke="#0a2050" stroke-width="1.5"/>
+            <!-- rim -->
+            <path d="M 65 141 L 291 141" stroke="#3a6aaa" stroke-width="2" opacity=".4"/>
+            <!-- panel lines -->
+            <path d="M 104 148 L 93 295" stroke="#0a2050" stroke-width="1.5" opacity=".45"/>
+            <path d="M 252 148 L 263 295" stroke="#0a2050" stroke-width="1.5" opacity=".45"/>
+
+            <!-- ── FAUCET ── -->
+            <rect x="163" y="77" width="36" height="28" rx="9" fill="#1e5090" stroke="#0a2050" stroke-width="2.5"/>
+            <ellipse cx="181" cy="77" rx="23" ry="10" fill="#2a64a8" stroke="#0a2050" stroke-width="2.5"/>
+            <ellipse cx="181" cy="92" rx="5" ry="8" fill="#00d4ff" opacity=".85"/>
+            <ellipse cx="181" cy="103" rx="3" ry="5" fill="#00d4ff" opacity=".4"/>
+
+            <!-- ── EYE GLOW (CSS animated) ── -->
+            <g class="eye-glow">
+                <ellipse cx="133" cy="200" rx="38" ry="35" fill="#ff0800" filter="url(#eyeBlur)"/>
+                <ellipse cx="229" cy="200" rx="38" ry="35" fill="#ff0800" filter="url(#eyeBlur)"/>
+            </g>
+
+            <!-- ── EYES ── -->
+            <ellipse cx="133" cy="198" rx="33" ry="30" fill="#fff0f0" stroke="#1a3560" stroke-width="2.5"/>
+            <ellipse cx="229" cy="198" rx="33" ry="30" fill="#fff0f0" stroke="#1a3560" stroke-width="2.5"/>
+            <!-- bloodshot veins -->
+            <g stroke="#cc1a00" stroke-width="1.2" opacity=".6" fill="none" stroke-linecap="round">
+                <path d="M 102 196 Q 113 193 120 200"/>
+                <path d="M 104 207 Q 115 204 120 210"/>
+                <path d="M 260 196 Q 249 193 242 200"/>
+                <path d="M 258 207 Q 247 204 242 210"/>
+                <path d="M 108 186 Q 118 184 124 189"/>
+                <path d="M 256 186 Q 246 184 240 189"/>
+            </g>
+            <!-- irises -->
+            <circle cx="138" cy="204" r="21" fill="#cc0500"/>
+            <circle cx="224" cy="204" r="21" fill="#cc0500"/>
+            <circle cx="138" cy="204" r="15" fill="#990200"/>
+            <circle cx="224" cy="204" r="15" fill="#990200"/>
+            <!-- pupils -->
+            <circle cx="140" cy="206" r="10" fill="#030000"/>
+            <circle cx="226" cy="206" r="10" fill="#030000"/>
+            <!-- shines -->
+            <circle cx="130" cy="195" r="6"  fill="white" opacity=".85"/>
+            <circle cx="216" cy="195" r="6"  fill="white" opacity=".85"/>
+            <circle cx="147" cy="213" r="3"  fill="white" opacity=".3"/>
+            <circle cx="233" cy="213" r="3"  fill="white" opacity=".3"/>
+
+            <!-- ── EXTREME EYEBROWS ── -->
+            <path d="M 96 164 L 165 178" stroke="#020005" stroke-width="13" stroke-linecap="round"/>
+            <path d="M 197 178 L 266 164" stroke="#020005" stroke-width="13" stroke-linecap="round"/>
+            <path d="M 163 177 L 173 188 L 199 177" stroke="#020005" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- ── FOREHEAD VEIN ── -->
+            <path d="M 158 150 Q 166 143 175 150 Q 181 156 174 165 Q 169 171 172 179"
+                  stroke="#7a0000" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+
+            <!-- ── NOSE ── -->
+            <ellipse cx="181" cy="230" rx="13" ry="9" fill="#0f2d60" stroke="#0a2050" stroke-width="2"/>
+            <ellipse cx="175" cy="232" rx="4" ry="3" fill="#060010"/>
+            <ellipse cx="187" cy="232" rx="4" ry="3" fill="#060010"/>
+
+            <!-- ── WIDE MOUTH with JAGGED TEETH ── -->
+            <!-- mouth cavity -->
+            <path d="M 112 250 Q 126 280 181 284 Q 236 280 250 250 Q 230 265 181 268 Q 132 265 112 250 Z" fill="#060004"/>
+            <ellipse cx="181" cy="272" rx="38" ry="14" fill="#030002"/>
+            <!-- upper jagged teeth -->
+            <path d="M 114 251 L 125 270 L 136 251 L 147 271 L 158 251 L 169 271 L 180 251 L 191 271 L 202 251 L 213 270 L 222 252 L 230 251"
+                  fill="#ddeeff" stroke="#99b8cc" stroke-width="2" stroke-linejoin="round"/>
+            <!-- lower jagged teeth -->
+            <path d="M 122 276 L 131 261 L 140 276 L 151 262 L 162 276 L 173 263 L 184 276 L 195 263 L 206 276 L 215 263 L 222 276"
+                  fill="#ccd8e8" stroke="#99b8cc" stroke-width="2" stroke-linejoin="round"/>
+            <!-- saliva drip -->
+            <path d="M 179 280 Q 177 290 181 297 Q 185 290 183 280" fill="#aaccdd" opacity=".55"/>
+
+            <!-- rage lines -->
+            <g stroke="#ff1a0e" stroke-width="2.5" opacity=".72" stroke-linecap="round">
+                <line x1="96"  y1="180" x2="76"  y2="167"/>
+                <line x1="94"  y1="200" x2="72"  y2="200"/>
+                <line x1="96"  y1="220" x2="76"  y2="233"/>
+                <line x1="268" y1="180" x2="288" y2="167"/>
+                <line x1="270" y1="200" x2="292" y2="200"/>
+                <line x1="268" y1="220" x2="288" y2="233"/>
+                <line x1="90"  y1="190" x2="68"  y2="184"/>
+                <line x1="90"  y1="210" x2="68"  y2="216"/>
+                <line x1="274" y1="190" x2="296" y2="184"/>
+                <line x1="274" y1="210" x2="296" y2="216"/>
+            </g>
+
+            <!-- ── LEGS ── -->
+            <rect x="122" y="304" width="40" height="75" rx="15" fill="#163a72" stroke="#0a2050" stroke-width="2.5"/>
+            <rect x="200" y="304" width="40" height="75" rx="15" fill="#163a72" stroke="#0a2050" stroke-width="2.5"/>
+            <rect x="130" y="306" width="9" height="71" rx="4" fill="#2a5aaa" opacity=".35"/>
+            <rect x="208" y="306" width="9" height="71" rx="4" fill="#2a5aaa" opacity=".35"/>
+            <!-- feet -->
+            <path d="M 113 376 Q 113 392 124 394 L 168 394 Q 180 392 180 379 L 162 379 Q 162 388 143 388 Q 124 388 122 379 Z"
+                  fill="#1e5090" stroke="#0a2050" stroke-width="2.5"/>
+            <path d="M 192 379 Q 192 392 202 394 L 246 394 Q 258 392 258 379 L 240 379 Q 240 388 221 388 Q 202 388 200 379 Z"
+                  fill="#1e5090" stroke="#0a2050" stroke-width="2.5"/>
+
+            <!-- splash at feet -->
+            <ellipse cx="181" cy="400" rx="84" ry="11" fill="#00d4ff" opacity=".14"/>
+            <g fill="#00d4ff" opacity=".5">
+                <ellipse cx="112" cy="390" rx="6" ry="12" transform="rotate(-28 112 390)"/>
+                <ellipse cx="250" cy="390" rx="6" ry="12" transform="rotate(28 250 390)"/>
+                <ellipse cx="96"  cy="383" rx="4" ry="8"  transform="rotate(-45 96 383)"/>
+                <ellipse cx="266" cy="383" rx="4" ry="8"  transform="rotate(45 266 383)"/>
+                <circle  cx="82"  cy="376" r="3.5"/>
+                <circle  cx="280" cy="376" r="3.5"/>
+            </g>
+        </svg>
+    </div>
+
+    <p class="hero-sub" style="margin-bottom:0; font-size:.95rem;">
+        «Одеяло убежало, улетела простыня…»<br>
+        Но грязнуле некуда бежать. <strong>Мойдодыр придёт.</strong>
+    </p>
+
+    <div class="scroll-hint" onclick="document.getElementById('reasons').scrollIntoView({behavior:'smooth'})">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="2.2">
+            <path d="M6 9l6 6 6-6"/>
+        </svg>
+    </div>
+</section>
+
+<!-- ══════════════ REASONS ══════════════ -->
+<section class="reasons" id="reasons">
+    <h2 class="section-title">За что вызывают Мойдодыра?</h2>
+    <div class="reasons-grid">
+        <div class="reason-card">
+            <div class="reason-icon">🙌</div>
+            <div class="reason-title">Грязные руки</div>
+            <div class="reason-text">Вернулся с улицы и не помыл руки? Мойдодыр уже в курсе!</div>
+        </div>
+        <div class="reason-card">
+            <div class="reason-icon">🦷</div>
+            <div class="reason-title">Нечищеные зубы</div>
+            <div class="reason-text">Утром или вечером пропустил чистку зубов — повод для визита!</div>
+        </div>
+        <div class="reason-card">
+            <div class="reason-icon">🛁</div>
+            <div class="reason-title">Не купался три дня</div>
+            <div class="reason-text">Три дня без ванны? Мойдодыр начинает беспокоиться…</div>
+        </div>
+        <div class="reason-card">
+            <div class="reason-icon">🧹</div>
+            <div class="reason-title">Беспорядок в комнате</div>
+            <div class="reason-text">Игрушки на полу, вещи в куче — Мойдодыр следит за порядком!</div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════ QUOTE ══════════════ -->
+<section class="quote-section">
+    <p class="quote-text">
+        «Я — Великий Умывальник,<br>
+        Знаменитый Мойдодыр,<br>
+        Умывальников Начальник<br>
+        И мочалок Командир!»
+    </p>
+    <p class="quote-author">— К. И. Чуковский, «Мойдодыр»</p>
+</section>
+
+<!-- ══════════════ FORM ══════════════ -->
+<section class="form-section" id="form">
+    <div class="form-container">
+        <div class="form-header">
+            <h2>📞 Вызвать Мойдодыра</h2>
+            <p>Заполни форму — и Мойдодыр немедленно выедет!</p>
+        </div>
+
+        <form id="callForm" novalidate>
+            <div class="form-group">
+                <label for="childName">Имя шалуна</label>
+                <input type="text" id="childName" placeholder="Кто натворил дел?" required>
+            </div>
+
+            <div class="form-group">
+                <label for="reason">Причина вызова</label>
+                <select id="reason" required>
+                    <option value="" disabled selected>Выбери причину…</option>
+                    <option value="hands">Грязные руки после улицы 🙌</option>
+                    <option value="teeth">Не почистил зубы 🦷</option>
+                    <option value="bath">Не купался больше трёх дней 🛁</option>
+                    <option value="room">Ужасный беспорядок в комнате 🧹</option>
+                    <option value="neck">Не мыл шею целую неделю 😱</option>
+                    <option value="everything">Всё сразу!!! 💀</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Адрес шалуна</label>
+                <input type="text" id="address" placeholder="Куда ехать Мойдодыру?" required>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Дополнительно</label>
+                <textarea id="message" rows="3" placeholder="Расскажи подробнее о безобразиях…"></textarea>
+            </div>
+
+            <button type="submit" class="btn-call">🚨 ВЫЗВАТЬ МОЙДОДЫРА!</button>
+        </form>
+    </div>
+</section>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+    <p>© Служба чистоты и порядка им. К.И. Чуковского &nbsp;·&nbsp; Мойдодыр дежурит круглосуточно</p>
+</footer>
+
+<!-- ══════════════ MODAL ══════════════ -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <span class="modal-icon">🚿</span>
+        <h2>МОЙДОДЫР ЕДЕТ!</h2>
+        <p>Вызов для <span class="name-hl" id="modalName"></span> принят!</p>
+        <p>
+            Мойдодыр уже выехал и прибудет в ближайшее время.<br>
+            <strong>Лучше сразу бежать мыться — пока не поздно! 😱</strong>
+        </p>
+        <p style="margin-top:14px; color:#00d4ff; font-style:italic;">«Не послушал — пожалеешь!»</p>
+        <button class="modal-close" id="modalClose">Понял, бегу мыться!</button>
+    </div>
+</div>
+
+<script>
+    // ── Floating bubbles ──
+    const bubblesEl = document.getElementById('bubbles');
+    for (let i = 0; i < 22; i++) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        const size = Math.random() * 44 + 10;
+        b.style.cssText = `
+            width:${size}px; height:${size}px;
+            left:${Math.random() * 100}%;
+            bottom:-60px;
+            animation-duration:${Math.random() * 12 + 8}s;
+            animation-delay:${Math.random() * 12}s;
+        `;
+        bubblesEl.appendChild(b);
+    }
+
+    // ── Character hover shake ──
+    const charWrap = document.getElementById('character');
+    const charSvg  = charWrap.querySelector('svg');
+    charWrap.addEventListener('mouseenter', () => {
+        charSvg.style.animation = 'shake .35s ease-in-out infinite, float 4s ease-in-out infinite';
+    });
+    charWrap.addEventListener('mouseleave', () => {
+        charSvg.style.animation = 'float 4s ease-in-out infinite';
+    });
+
+    // ── Form submission ──
+    const form      = document.getElementById('callForm');
+    const modal     = document.getElementById('modal');
+    const modalName = document.getElementById('modalName');
+    const modalClose = document.getElementById('modalClose');
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const name    = document.getElementById('childName').value.trim();
+        const reason  = document.getElementById('reason').value;
+        const address = document.getElementById('address').value.trim();
+        if (!name || !reason || !address) {
+            // basic validation highlight
+            [{ id: 'childName', val: name }, { id: 'reason', val: reason }, { id: 'address', val: address }]
+                .forEach(({ id, val }) => {
+                    const el = document.getElementById(id);
+                    if (!val) {
+                        el.style.borderColor = '#ff3a2e';
+                        el.addEventListener('input', () => { el.style.borderColor = ''; }, { once: true });
+                    }
+                });
+            return;
+        }
+        modalName.textContent = name;
+        modal.classList.add('active');
+        // briefly shake the character
+        charSvg.style.animation = 'shake .35s ease-in-out infinite';
+        setTimeout(() => { charSvg.style.animation = 'float 4s ease-in-out infinite'; }, 2800);
+    });
+
+    const closeModal = () => {
+        modal.classList.remove('active');
+        form.reset();
+    };
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+</script>
+</body>
+</html>
